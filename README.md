@@ -1,4 +1,4 @@
-# Prism CLI
+# Tui MC Luncher
 
 A lightweight, independent Minecraft Java Edition launcher written in Rust.
 
