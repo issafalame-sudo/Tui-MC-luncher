@@ -1,0 +1,35 @@
+[advisories]
+version = 2
+
+[licenses]
+version = 2
+allow = ["MIT", "Apache-2.0", "Unicode-3.0", "ISC", "BSD-3-Clause"]
+include-dev = true
+# First-party crates are MIT (LICENSE) and are checked like every dependency.
+
+# Reviewed CA certificate data license; this does not license first-party code.
+[[licenses.exceptions]]
+name = "webpki-root-certs"
+version = "=1.0.12"
+allow = ["CDLA-Permissive-2.0"]
+
+# ZIP's pure-Rust deflate backend. Reviewed upstream notice retained in docs/licenses.
+[[licenses.exceptions]]
+name = "zlib-rs"
+version = "=0.6.9"
+allow = ["Zlib"]
+
+# Reviewed (dev.7): hashbrown's default hasher, enabled through the optional
+# TUI dependency tree (ratatui → kasuari/lru → hashbrown). Permissive, OSI.
+[[licenses.exceptions]]
+name = "foldhash"
+version = "=0.2.0"
+allow = ["Zlib"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

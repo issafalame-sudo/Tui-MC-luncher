@@ -1,0 +1,88 @@
+# cargo-fuzz harnesses (libFuzzer). Not a workspace member: they need a
+# nightly toolchain and cargo-fuzz, neither of which the normal build uses.
+# The targets live in tui_mc_core::fuzzing and are also exercised by a
+# bounded stable-toolchain campaign (see TESTING.md).
+[package]
+name = "tui-mc-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+tui-mc-core = { path = "../crates/core" }
+
+[workspace]
+
+[[bin]]
+name = "nbt"
+path = "fuzz_targets/nbt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mrpack_archive"
+path = "fuzz_targets/mrpack_archive.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mrpack_index"
+path = "fuzz_targets/mrpack_index.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "mod_jar"
+path = "fuzz_targets/mod_jar.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "shader_properties"
+path = "fuzz_targets/shader_properties.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "prism_cfg"
+path = "fuzz_targets/prism_cfg.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "settings_toml"
+path = "fuzz_targets/settings_toml.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pack_metadata"
+path = "fuzz_targets/pack_metadata.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "provider_json"
+path = "fuzz_targets/provider_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "crash_log"
+path = "fuzz_targets/crash_log.rs"
+test = false
+doc = false
+bench = false

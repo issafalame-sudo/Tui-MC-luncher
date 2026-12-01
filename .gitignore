@@ -1,0 +1,32 @@
+/target/
+__pycache__/
+*.pyc
+
+# Local runtime data
+/sandbox/
+/cache/
+/logs/
+/downloads/
+/instances/
+
+# Secrets
+.env
+.env.*
+!.env.example
+/tokens.json
+/accounts.json
+/credentials.json
+
+# Temporary files
+*.tmp
+*.part
+*.log
+/fabric-dev4-check/
+/dev5-check/
+/dev6-check/
+/dev7-check/
+/dev8-check/
+/dev9-check/
+/dev10-check/
+/dev11-check/
+/dev12-check/

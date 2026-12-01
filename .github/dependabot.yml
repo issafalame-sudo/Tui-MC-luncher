@@ -1,0 +1,20 @@
+# Weekly update proposals for pinned GitHub Actions and Cargo dependencies.
+# Pull requests are proposals only; CI must pass and a maintainer reviews them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        patterns: ['*']
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      cargo-patch:
+        update-types: [patch]

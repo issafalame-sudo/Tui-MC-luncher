@@ -1,0 +1,58 @@
+[workspace]
+members = ["crates/core", "crates/cli"]
+exclude = ["fuzz"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0-dev.13"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+license = "MIT"
+authors = ["Xyssaf"]
+repository = "https://github.com/issafalame-sudo/Tui-MC-luncher"
+description = "TUI MC Launcher: a terminal Minecraft: Java Edition launcher (experimental technical pre-alpha)"
+
+[workspace.dependencies]
+clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions"] }
+clap_complete = { version = "4.6.12", default-features = false }
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm_0_29", "layout-cache"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = { version = "1.0.154", features = ["raw_value"] }
+thiserror = "2.0.21"
+toml = "1.2.3"
+tempfile = "3.27.0"
+rustix = { version = "1.1.6", features = ["fs", "process", "termios"] }
+tokio = { version = "1.54.1", features = ["rt", "net", "time", "fs", "io-util", "process", "sync", "macros", "signal"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider"] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+sha1 = { version = "0.11.0", default-features = false }
+flate2 = { version = "1.1.11", default-features = false, features = ["zlib-rs"] }
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+regex = { version = "1.13.2", default-features = false, features = ["std", "perf", "unicode-perl"] }
+ring = "0.17.14"
+base64 = { version = "0.23.1", default-features = false, features = ["std"] }
+zeroize = "1.9.2"
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+
+# Candidate profile; compare against release-size before freezing distribution settings.
+[profile.release]
+opt-level = 3
+# Fat LTO: measured in 0.1.0-dev.11 (BENCHMARKS.md) at -4.9 % binary size and
+# about -1 MiB idle RSS against thin LTO, with no measurable startup or
+# latency change; release builds take about 40 % longer.
+lto = "fat"
+codegen-units = 1
+strip = true
+
+[profile.release-size]
+inherits = "release"
+opt-level = "s"

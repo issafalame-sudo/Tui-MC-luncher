@@ -1,0 +1,82 @@
+name: Bug report
+description: Something does not work as described
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. This is an experimental pre-alpha: Minecraft login and gameplay are not available, so please do not report that.
+
+        **Privacy:** do not paste access tokens, passwords, full home-directory paths, or anything you would not want public. Prefer the sanitized report from `tui-mc doctor report` (or **Report a bug** in the TUI: `b` on Home), and read it before attaching it.
+
+        **Security vulnerabilities:** do not open a public issue. See SECURITY.md (private vulnerability reporting).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `tui-mc --version`
+      placeholder: tui-mc 0.1.0-pre-alpha.1
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Text interface (TUI)
+        - Command line (CLI)
+        - Instances (create, import, export)
+        - Mods, resource packs, shader packs
+        - Modpacks (.mrpack)
+        - Worlds, datapacks, servers
+        - Java runtimes
+        - Downloads, cache, storage
+        - Settings, configuration
+        - Installation, packaging
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. tui-mc --root /tmp/test instance create a --version 1.21.1
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: reproducible
+    attributes:
+      label: Does it happen again with a fresh `--root` directory?
+      options:
+        - "Yes"
+        - "No"
+        - Not tried
+  - type: textarea
+    id: report
+    attributes:
+      label: Diagnostic report
+      description: Paste the reviewed output of `tui-mc doctor report` (sanitized by default; review it first).
+      render: text
+  - type: input
+    id: system
+    attributes:
+      label: Distribution and terminal
+      placeholder: Fedora 44, Konsole
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed tokens, passwords and personal paths or names from everything above.
+          required: true
+        - label: I searched existing issues for the same problem.
+          required: true

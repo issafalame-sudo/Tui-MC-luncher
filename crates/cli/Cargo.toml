@@ -1,0 +1,42 @@
+[package]
+name = "tui-mc-launcher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description.workspace = true
+
+[features]
+default = ["tui"]
+# Interactive terminal UI (Ratatui + Crossterm). `--no-default-features` builds the CLI only.
+tui = ["dep:ratatui", "tokio/rt-multi-thread"]
+
+[[bin]]
+name = "tui-mc"
+path = "src/main.rs"
+
+[dependencies]
+tui-mc-core = { path = "../core", version = "=0.1.0-dev.13" }
+clap.workspace = true
+clap_complete.workspace = true
+ratatui = { workspace = true, optional = true }
+toml.workspace = true
+tempfile.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tokio.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+rustix.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+zip.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,74 @@
+# Bounded fuzzing. The stable mutation campaign runs weekly and on demand;
+# the coverage-guided libFuzzer harnesses (fuzz/) need nightly and run only
+# when started manually with "libfuzzer" enabled.
+name: Fuzz
+on:
+  schedule:
+    - cron: '41 3 * * 0'
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds per target (1-600)
+        required: false
+        default: '60'
+      libfuzzer:
+        description: Also run the cargo-fuzz harnesses on nightly
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  campaign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - name: Stable mutation campaign
+        env:
+          SECONDS_INPUT: ${{ inputs.seconds }}
+        run: |
+          secs="${SECONDS_INPUT:-60}"
+          case "$secs" in (*[!0-9]*|'') echo "invalid seconds"; exit 1;; esac
+          [ "$secs" -ge 1 ] && [ "$secs" -le 600 ] || { echo "seconds out of range"; exit 1; }
+          PRISM_FUZZ_SECONDS="$secs" cargo test --release --locked -p tui-mc-core --lib \
+            fuzzing::tests::campaign_all_targets -- --ignored --nocapture
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-findings
+          path: target/fuzz-findings/
+          retention-days: 14
+  libfuzzer:
+    if: github.event_name == 'workflow_dispatch' && inputs.libfuzzer
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [nbt, mrpack_archive, mrpack_index, mod_jar, shader_properties, prism_cfg, settings_toml, pack_metadata, provider_json, crash_log]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master (toolchain: nightly)
+        with:
+          toolchain: nightly
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      - name: Run
+        env:
+          SECONDS_INPUT: ${{ inputs.seconds }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          secs="${SECONDS_INPUT:-60}"
+          case "$secs" in (*[!0-9]*|'') echo "invalid seconds"; exit 1;; esac
+          [ "$secs" -ge 1 ] && [ "$secs" -le 600 ] || { echo "seconds out of range"; exit 1; }
+          cargo +nightly fuzz run "$TARGET" -- -max_total_time="$secs" -rss_limit_mb=2048
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: libfuzzer-${{ matrix.target }}
+          path: fuzz/artifacts/
+          retention-days: 14

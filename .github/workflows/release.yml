@@ -1,0 +1,104 @@
+# Manual release packaging. Never publishes: it builds and verifies the
+# Linux archive, records build provenance, and creates a *draft* pre-release
+# that the owner reviews and publishes by hand. Jobs get only the permissions
+# they need; the draft job runs in the "release" environment, which should
+# require the owner's approval (Settings › Environments).
+name: Release (draft)
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to package (must equal Cargo.toml, e.g. 0.1.0-pre-alpha.1)
+        required: true
+      notes:
+        description: Release notes file in the repository
+        required: true
+        default: docs/releases/0.1.0-pre-alpha.1.md
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - id: check
+        name: Validate inputs
+        env:
+          VERSION: ${{ inputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "invalid version"; exit 1; }
+          [[ "$NOTES" =~ ^docs/releases/[A-Za-z0-9._-]+\.md$ ]] && [ -f "$NOTES" ] || { echo "invalid notes path"; exit 1; }
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - run: cargo install cargo-about --version 0.9.3 --features cli --locked
+      - run: cargo install cargo-cyclonedx --version 0.5.10 --locked
+      - run: cargo test --workspace --all-features --locked
+      - name: Package and verify
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: python3 scripts/package_release.py --expect-version "$VERSION" --release-notes "$NOTES" | tee target/package-summary.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            target/dist/*.tar.gz
+            target/dist/SHA256SUMS
+            target/package-summary.json
+          if-no-files-found: error
+          retention-days: 30
+  provenance:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/dist/*.tar.gz
+  draft:
+    needs: [build, provenance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - name: Create a draft pre-release (not published)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          gh release create "v$VERSION" \
+            --draft --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "TUI MC Launcher $VERSION (experimental technical pre-alpha)" \
+            --notes-file "$NOTES" \
+            dist/dist/*.tar.gz dist/dist/SHA256SUMS
