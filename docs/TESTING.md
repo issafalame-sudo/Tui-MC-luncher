@@ -8,6 +8,9 @@ source ~/.local/share/prism-cli-dev/env.sh
 PRISM_PTY_ROOT=<prepared root> PRISM_PTY_INSTANCE=<instance> \
   python3 scripts/validate.py --tools ~/.local/share/prism-cli-dev --require-audits
 python3 scripts/check_workflows.py            # also part of validate.py (needs PyYAML)
+python3 scripts/check_docs.py                 # documentation structure and links (also part of validate.py)
+python3 scripts/test_install.py               # install.sh / uninstall.sh scenarios (part of validate.py)
+python3 scripts/test_install.py --archive target/dist --source --network   # plus a real archive, a real source build, GitHub lookups
 gitleaks git --redact .                        # full history (not part of validate.py)
 ```
 
@@ -33,6 +36,16 @@ gitleaks git --redact .                        # full history (not part of valid
   python3 scripts/export_public.py --worktree --out target/public-export
   ```
   It exits non-zero on any secret, personal-data, hardware or private-path finding, or on a failed build or test of the snapshot.
+- **Installer scenarios** (`scripts/test_install.py`): each runs with its own fake HOME, prefix and TMPDIR, with platform conditions simulated by PATH shims (`uname`, `getconf`, `ldd`, `cargo`, `rustc`). They cover:
+  - dry run, archive install, reinstall, a custom prefix with a space, and a missing PATH entry;
+  - a checksum mismatch, path traversal, symbolic links, extra files, a missing LICENSE and a wrong top directory;
+  - an unsupported architecture, old glibc, musl, a non-Linux system, missing or old Rust;
+  - refusal to overwrite an unrelated executable, and `--force`;
+  - Ctrl-C during a build;
+  - uninstall (dry run, real, a changed file, nothing installed), and preservation of launcher data under both directory names;
+  - the installed `tui-mc` opening the TUI in a pseudo-terminal and printing help without one.
+
+  ShellCheck runs when it is installed.
 - **Report redaction:** `cargo test -p tui-mc-core report::` covers adversarial inputs (tokens, URLs with credentials, e-mails, IPv4/IPv6, home paths, user and host names, escape sequences, oversized fields) and checks that files are never overwritten. `cargo test -p tui-mc-launcher bug_report` covers the TUI flow.
 
 ### dev.12 checks
@@ -54,7 +67,7 @@ gitleaks git --redact .                        # full history (not part of valid
   - launch settings: a global default saved and inherited after a restart; an instance override saved, then inherited values restored;
   - Home organization from two concurrent sessions, merged and kept after a restart;
   - the cache cleanup preview.
-- **Not covered by the gate:** modpack update and rollback are exercised by the TestBackend test with fixtures and by a live `modpack update --dry-run` (BENCHMARKS.md). A real-terminal modpack check needs a previous archive created through Modrinth.
+- **Not covered by the gate:** modpack update and rollback are exercised by the TestBackend test with fixtures and by a live `modpack update --dry-run` (docs/BENCHMARKS.md). A real-terminal modpack check needs a previous archive created through Modrinth.
 - **Localization:** catalogs complete with matching placeholders, keys used in the source, fallback and plurals (existing tests), French layouts (above).
 
 ### dev.11 checks
@@ -195,8 +208,7 @@ python3 scripts/bench_content.py target/release/tui-mc --root <root> --runs 5 "l
 
 Unit tests use an in-memory `ContentProvider` with files placed in the verified cache, so
 install/update/rollback/transaction/recovery tests need no network. Live Modrinth tests
-(mods, shaders, resource packs, two real modpacks, interruption) are recorded in
-docs/VALIDATION-0.1.0-dev.6.md.
+(mods, shaders, resource packs, two real modpacks, interruption) were run live during development (they need the network and are not part of the default test run).
 
 ### dev.5 opt-in real-environment checks
 
@@ -223,7 +235,7 @@ message otherwise. Forge/NeoForge/Quilt/Modrinth live checks are manual (network
 - Python 3.11+ for repository tools (stdlib only).
 - `cargo-audit` and `cargo-deny` for required dependency gates; `gitleaks` recommended for secret scans.
 
-The initial Fedora toolchain lacked formatter/linter/audit tools. Validation uses isolated tools under `/tmp/opencode`, without root or default-toolchain changes. Current results are in `docs/VALIDATION-0.1.0-dev.4.md`; earlier reports remain history.
+The initial Fedora toolchain lacked formatter/linter/audit tools. Validation uses isolated tools under `/tmp/opencode`, without root or default-toolchain changes.
 
 ```sh
 python3 scripts/validate.py --require-audits
@@ -284,7 +296,7 @@ GitHub Actions is configured for Linux/Windows/macOS but a local Linux run canno
 
 ## Phase 0 independent-review and Phase 1 additions
 
-`docs/PHASE0-REVIEW.md` records the complete independent review before Phase 1. Added real subprocess kill/recovery tests at five creation checkpoints, ordinary-error cleanup, safe unexpected-content/legacy preservation, late destination and live-lock races, read-only concurrent readers, explicit inherited-lock release and corrupt/empty metadata/configuration regressions. The subprocess helper test is counted as an executed helper, not as a separate external integration claim.
+The independent review before Phase 1 added real subprocess kill/recovery tests at five creation checkpoints, ordinary-error cleanup, safe unexpected-content/legacy preservation, late destination and live-lock races, read-only concurrent readers, explicit inherited-lock release and corrupt/empty metadata/configuration regressions. The subprocess helper test is counted as an executed helper, not as a separate external integration claim.
 
 Download unit tests use an actual loopback HTTP fixture (test-only HTTP permission is not compiled into production): interrupted response and byte-range resumption, ignored/invalid ranges, cancellation with flushed-prefix reuse, duplicate suppression, verified corrupt-cache repair, permanent HTTP errors, size bounds and production HTTPS policy. Version tests cover bounded/duplicate/foreign-host metadata, offline SHA-1 verification, unsafe library paths and explicit unsupported rules. Java tests cover parsed legacy/current properties, exact-major/architecture selection and a real temporary executable probe with deduplication. They are not real Minecraft, authentication or managed-runtime installation tests.
 

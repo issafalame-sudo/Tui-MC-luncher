@@ -46,7 +46,7 @@ expect_used = "deny"
 # Candidate profile; compare against release-size before freezing distribution settings.
 [profile.release]
 opt-level = 3
-# Fat LTO: measured in 0.1.0-dev.11 (BENCHMARKS.md) at -4.9 % binary size and
+# Fat LTO: measured in 0.1.0-dev.11 (docs/BENCHMARKS.md) at -4.9 % binary size and
 # about -1 MiB idle RSS against thin LTO, with no measurable startup or
 # latency change; release builds take about 40 % longer.
 lto = "fat"

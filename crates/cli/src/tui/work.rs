@@ -974,7 +974,7 @@ pub async fn import_prism(
         .ok_or_else(|| Error::Invalid(t("work.prism_no_version").into()))?;
     let plan = store.plan(id, Some(&source.name), &mc)?;
     if source.loader.is_some() {
-        // D9: refused before the instance is created.
+        // Game-file restriction: refused before the instance is created.
         tui_mc_core::game_files::check("importing an instance that uses a mod loader")?;
     }
     store.create(&plan)?;
@@ -996,7 +996,7 @@ pub async fn import_prism(
                 )
                 .await?;
             }
-            // D9: a Vanilla import keeps its files; the game is prepared
+            // Game-file restriction: a Vanilla import keeps its files; the game is prepared
             // later, once preparation is available (like the CLI import).
             None if tui_mc_core::game_files::restricted() => {}
             None => {

@@ -37,7 +37,7 @@ pub enum Error {
     Cancelled,
     #[error("unsupported metadata: {0}")]
     Unsupported(&'static str),
-    /// Owner decision D9: Minecraft's game files are not downloaded until
+    /// Owner decision: Minecraft's game files are not downloaded until
     /// sign-in and ownership verification exist (`game_files`).
     #[error("{operation} is {}", crate::game_files::EXPLANATION)]
     Restricted { operation: &'static str },

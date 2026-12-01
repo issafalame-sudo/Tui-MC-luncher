@@ -43,11 +43,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # Private development records kept only in the private repository.
 EXCLUDE = [
+    # The specification and the tooling that generates the feature register
+    # from it (the generated docs/FEATURES.md is public).
+    "AGENTS.md",
+    "scripts/sync_features.py",
+    "tests/test_feature_registry.py",
+    "docs/feature-status.json",
+    # Development planning, design notes, reviews, validation reports and
+    # research notes (the public roadmap is README.md "Status and plans").
+    "docs/ROADMAP.md",
+    "docs/DESIGN.md",
     "docs/REVIEW-*.md",
     "docs/VALIDATION-*.md",
     "docs/TUI-CAPTURES-*.md",
     "docs/DEVELOPMENT-NOTES.md",
     "docs/PHASE0-REVIEW.md",
+    "docs/PHASE1-RESEARCH.md",
+    "docs/RESEARCH.md",
+    # Release management.
     "docs/PUBLICATION-AUDIT.md",
     "docs/RELEASE-DECISIONS.md",
     "docs/RELEASE-CHECKLIST.md",
@@ -56,6 +69,31 @@ EXCLUDE = [
     ".claude/*",
     ".env*",
 ]
+# Mentions that must not survive in the public snapshot.
+AGENTS_REF = re.compile(rb"AGENTS\.md")
+PRIVATE_DOC_REFS = re.compile(rb"docs/(?:VALIDATION|REVIEW|RELEASE-|PUBLICATION-AUDIT|PRE-ALPHA-READINESS|GITHUB-SETUP|DEVELOPMENT-NOTES|ROADMAP|DESIGN|PHASE|RESEARCH|TUI-CAPTURES|feature-status)")
+# Generated registers and histories cite withheld development reports as
+# evidence. In the snapshot each such mention is replaced (the private
+# originals are untouched) so nothing points at a file that is not there.
+REGISTERS = {"docs/FEATURES.md", "docs/CHANGELOG.md", "docs/BENCHMARKS.md"}
+WITHHELD_MENTION = re.compile(r"`?docs/(?:REVIEW|VALIDATION|PHASE|DEVELOPMENT-NOTES|PUBLICATION-AUDIT|RELEASE-|PRE-ALPHA-READINESS|GITHUB-SETUP|TUI-CAPTURES|RESEARCH|ROADMAP|DESIGN)[A-Za-z0-9._-]*\.md`?")
+WITHHELD_TEXT = "a maintainers' development report"
+
+
+def neutralize_registers(snap):
+    """Replace mentions of withheld documents in the registers; return the count."""
+    total = 0
+    for rel in sorted(REGISTERS):
+        p = snap / rel
+        if p.is_file():
+            text = p.read_text(encoding="utf-8")
+            new, n = WITHHELD_MENTION.subn(WITHHELD_TEXT, text)
+            # "a report, a report and a report" reads as one plural mention.
+            new = re.sub(re.escape(WITHHELD_TEXT) + r"(?:(?:,| and| or)(?: and)? " + re.escape(WITHHELD_TEXT) + r")+", "maintainers' development reports", new)
+            if n:
+                p.write_text(new, encoding="utf-8")
+                total += n
+    return total
 # Not preceded by ":" or "/" (URL credentials in test inputs are not addresses).
 EMAIL = re.compile(rb"(?<![:/\w.%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 EMAIL_OK = re.compile(rb"@(?:[A-Za-z0-9-]+\.)*(?:example\.(?:com|org|net)|example|invalid|test|localhost|users\.noreply\.github\.com|anthropic\.com)$|\.(?:gz|zip|jar|json|toml)$|^(?:git|noreply)@", re.I)
@@ -74,7 +112,7 @@ def extract(args, out):
             src = ROOT / f
             if src.is_file() and not src.is_symlink():
                 (out / f).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(src, out / f)
+                shutil.copy(src, out / f)  # keeps the executable bit, like git archive
         return "worktree (NOT for publication)"
     commit = run(["git", "rev-parse", "--verify", args.commit + "^{commit}"], cwd=ROOT).stdout.strip()
     data = subprocess.run(["git", "archive", "--format=tar", commit], cwd=ROOT, check=True, capture_output=True).stdout
@@ -118,6 +156,10 @@ def scan(out):
             checks.append("hardware model")
         if SCRATCH.search(data):
             checks.append("private scratch or tool path")
+        if AGENTS_REF.search(data) and rel not in ("scripts/validate.py", "scripts/check_docs.py"):
+            checks.append("reference to the private specification")
+        if PRIVATE_DOC_REFS.search(data):
+            checks.append("reference to a private document")
         findings += [{"file": rel, "finding": c} for c in checks]
     leaks = None
     if shutil.which("gitleaks"):
@@ -131,14 +173,14 @@ def scan(out):
 def build(out, target):
     env = {**os.environ, "CARGO_TARGET_DIR": str(target)}
     steps = [
-        ["python3", "scripts/sync_features.py", "--check"],
+        ["python3", "scripts/check_docs.py"],
         ["python3", "scripts/check_workflows.py"],
-        ["python3", "-m", "unittest", "discover", "-s", "tests"],
         ["cargo", "fmt", "--all", "--", "--check"],
         ["cargo", "clippy", "--workspace", "--all-targets", "--all-features", "--locked", "--", "-D", "warnings"],
         ["cargo", "test", "--workspace", "--all-features", "--locked"],
         ["cargo", "build", "--release", "--locked", "-p", "tui-mc-launcher"],
         ["env", f"PRISM_SMOKE_BIN={target}/release/tui-mc", "python3", "scripts/smoke.py"],
+        ["python3", "scripts/test_install.py", "--binary", f"{target}/release/tui-mc"],
     ]
     results = []
     for cmd in steps:
@@ -172,8 +214,12 @@ def main():
         if p.is_file() and any(fnmatch.fnmatch(rel, pat) for pat in EXCLUDE):
             p.unlink()
             removed.append(rel)
+    for p in sorted(snap.rglob("*"), reverse=True):  # directories the exclusions emptied
+        if p.is_dir() and not any(p.iterdir()):
+            p.rmdir()
     if (snap / ".git").exists():
         raise SystemExit("a .git entry reached the snapshot")
+    neutralized = neutralize_registers(snap)
     findings, leaks = scan(snap)
     files = sorted(str(p.relative_to(snap)) for p in snap.rglob("*") if p.is_file())
     with open(out / "MANIFEST.sha256", "w") as m:
@@ -186,6 +232,7 @@ def main():
         "files": len(files),
         "bytes": sum((snap / f).stat().st_size for f in files),
         "excluded": removed,
+        "register_mentions_neutralized": neutralized,
         "git_metadata_present": (snap / ".git").exists(),
         "gitleaks": leaks,
         "personal_data_findings": findings,

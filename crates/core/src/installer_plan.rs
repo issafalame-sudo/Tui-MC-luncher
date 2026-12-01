@@ -1011,7 +1011,7 @@ impl Installer<'_> {
             if actual.sha1 != sha1 {
                 return Err(Error::Integrity {
                     path: host,
-                    reason: "processor output hash differs from installer declaration; nothing was published. On zlib-ng systems (e.g. Fedora 40+) Java runtimes that use the system zlib produce different bytes: retry with --java pointing to a JDK with bundled zlib (see KNOWN_ISSUES.md)",
+                    reason: "processor output hash differs from installer declaration; nothing was published. On zlib-ng systems (e.g. Fedora 40+) Java runtimes that use the system zlib produce different bytes: retry with --java pointing to a JDK with bundled zlib (see docs/KNOWN_ISSUES.md)",
                 });
             }
         }

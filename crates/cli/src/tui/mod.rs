@@ -452,7 +452,7 @@ pub enum Dialog {
         then: Box<Pending>,
     },
 }
-/// An error for the interface, in its language: the D9 game-files
+/// An error for the interface, in its language: the game-files
 /// restriction is explained by the catalog; other errors are the core's text.
 pub(crate) fn error_text(e: &Error) -> String {
     match e {
@@ -3865,6 +3865,14 @@ pub(crate) fn start(
         app.note(Level::Warn, w);
     }
     Ok(app)
+}
+
+/// Whether the TUI can start here: stdin and stdout are terminals and the
+/// terminal is not `TERM=dumb`. Bare `tui-mc` opens the TUI only then.
+pub fn interactive() -> bool {
+    std::io::stdout().is_terminal()
+        && std::io::stdin().is_terminal()
+        && !std::env::var("TERM").is_ok_and(|t| t == "dumb")
 }
 
 /// `tui-mc tui`: refuses non-interactive environments.

@@ -39,7 +39,7 @@ This is a volunteer project without a security team, and no response time is gua
 ## Design principles
 
 - **No secrets anywhere:** no secrets in the source, no telemetry, no automatic uploads.
-- **Authentication is fail-closed:** there is no offline or guest mode and no ownership bypass (AUTH_SETUP.md).
+- **Authentication is fail-closed:** there is no offline or guest mode and no ownership bypass (docs/AUTH_SETUP.md).
 - **Downloads:**
   - HTTPS only;
   - TLS validation is never disabled;
@@ -55,7 +55,7 @@ This is not an audited security boundary. Do not point the launcher's data at an
 ## Current behavior
 
 ### dev.13
-- **Game files (D9):** downloads of Minecraft's client, libraries and assets are refused in the core until sign-in and ownership verification exist.
+- **Game files:** downloads of Minecraft's client, libraries and assets are refused in the core until sign-in and ownership verification exist.
   - **Download manager:** it refuses Mojang's library and asset hosts and the client/server JAR and mapping objects.
   - **No runtime switch:** nothing at run time lifts the restriction; only the core's own tests can, and that code is not in the build.
 - **Diagnostic report (`tui-mc doctor report`, TUI Report a bug):**
@@ -225,13 +225,13 @@ This is not an audited security boundary. Do not point the launcher's data at an
 - Known credentials/profile IDs and explicit environment values are redacted before console/persistent logs, with additional common secret-key patterns and bounded line/retention sizes. Tests use only synthetic secrets. Arbitrarily transformed secrets or all personal data cannot be guaranteed redacted; no public log-sharing feature is enabled.
 - Process stop uses the live instance supervisor socket, not an external saved PID. Forced stop requires explicit permission. Failed supervision kills/reaps its directly owned child rather than silently abandoning it; SIGKILL/power loss and arbitrary mod descendants cannot be fully controlled. Imported hooks are not executed.
 
-**Not guaranteed:** confinement against malicious same-user concurrent ancestor replacement, power-loss recovery on every filesystem, native non-Linux behavior, mod safety, unavailable credential storage or universal archive/log-redaction safety. See `KNOWN_ISSUES.md`. Untrusted instance/modpack imports remain unsupported. Mods and JARs can execute arbitrary code; hash verification cannot prove they are safe.
+**Not guaranteed:** confinement against malicious same-user concurrent ancestor replacement, power-loss recovery on every filesystem, native non-Linux behavior, mod safety, unavailable credential storage or universal archive/log-redaction safety. See `docs/KNOWN_ISSUES.md`. Untrusted instance/modpack imports remain unsupported. Mods and JARs can execute arbitrary code; hash verification cannot prove they are safe.
 
 ## Review and reporting
 
 Run `cargo audit`, `cargo deny check` and a secret scan before delivery. Audit findings and database freshness must be reported, not hidden by broad ignore rules. CI defines the same dependency gates; running a scan does not guarantee absence of vulnerabilities.
 
-`cargo deny` checks all third-party licenses (including dev dependencies). Its private-workspace exception applies only to the two unpublished first-party crates while the owner selects a distribution license; it does not grant redistribution rights or waive any dependency advisory. Public distribution remains blocked until that decision.
+`cargo deny` checks all third-party licenses (including dev dependencies) and the project's own crates, which are MIT-licensed (`LICENSE`). A passing license check does not waive any dependency advisory.
 
 Report suspected problems as described in "Reporting a vulnerability" above; do not post tokens, personal paths, credentials, world data or exploit-sensitive logs in public issues.
 

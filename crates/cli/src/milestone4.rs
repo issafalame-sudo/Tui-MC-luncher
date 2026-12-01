@@ -20,22 +20,22 @@ use tui_mc_core::{
 
 #[derive(Debug, Subcommand)]
 pub(super) enum Commands {
-    /// Fabric loader from official meta profiles; no installer runs and no Fabric API mod is installed.
+    /// Fabric loader from official meta profiles: list versions; installing it is temporarily disabled in this pre-alpha (needs Minecraft's game files).
     Fabric {
         #[command(subcommand)]
         command: LoaderCommand,
     },
-    /// Quilt loader from official meta profiles; no installer runs and no QSL/API mod is installed.
+    /// Quilt loader from official meta profiles: list versions; installing it is temporarily disabled in this pre-alpha (needs Minecraft's game files).
     Quilt {
         #[command(subcommand)]
         command: LoaderCommand,
     },
-    /// Forge from the official installer; client processors run only inside a bubblewrap sandbox.
+    /// Forge: list versions and inspect the official installer; installing it is temporarily disabled in this pre-alpha (needs Minecraft's game files).
     Forge {
         #[command(subcommand)]
         command: LoaderCommand,
     },
-    /// NeoForge from the official installer; client processors run only inside a bubblewrap sandbox.
+    /// NeoForge: list versions and inspect the official installer; installing it is temporarily disabled in this pre-alpha (needs Minecraft's game files).
     #[command(name = "neoforge")]
     NeoForge {
         #[command(subcommand)]
@@ -63,7 +63,7 @@ pub(super) enum LoaderCommand {
         #[arg(long)]
         offline: bool,
     },
-    /// Install or upgrade this loader on an instance; implicit selection picks a stable release only.
+    /// Install or upgrade this loader on an instance: temporarily disabled in this pre-alpha (needs Minecraft's game files).
     Install {
         id: String,
         #[arg(long)]
@@ -74,7 +74,7 @@ pub(super) enum LoaderCommand {
         #[arg(long, value_name = "PATH")]
         java: Option<PathBuf>,
     },
-    /// Return to verified Vanilla content only if the instance uses this loader. User mods/saves are preserved.
+    /// Return to Vanilla only if the instance uses this loader: temporarily disabled in this pre-alpha (needs Minecraft's game files).
     Remove {
         id: String,
         #[arg(long)]
@@ -142,7 +142,7 @@ pub(super) fn install_loader(
     java: Option<&Path>,
     offline: bool,
 ) -> Result<installation::Installation> {
-    // D9: refused before the progress display starts.
+    // Game-file restriction: refused before the progress display starts.
     tui_mc_core::game_files::check("installing or changing a mod loader")?;
     let quiet = cli.quiet || cli.json;
     progress_operation(cli, paths, |downloads, cancel| async move {
@@ -179,7 +179,7 @@ pub(super) async fn install_loader_task(
     warn: &(dyn Fn(String) + Sync),
     cancel: &Cancellation,
 ) -> Result<installation::Installation> {
-    // D9: before resolving installers or installing a processor runtime.
+    // Game-file restriction: before resolving installers or installing a processor runtime.
     tui_mc_core::game_files::check("installing or changing a mod loader")?;
     let cancel = cancel.clone();
     {

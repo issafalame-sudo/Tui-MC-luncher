@@ -199,7 +199,7 @@ async fn change_loader_checked(
     offline: bool,
     cancel: &Cancellation,
 ) -> Result<Installation> {
-    // D9: loader changes resolve installers and prepare the game; refused
+    // Game-file restriction: loader changes resolve installers and prepare the game; refused
     // before any lookup, lock, installer download or preparation.
     crate::game_files::check("installing or changing a mod loader")?;
     let instance = store.get(id)?;
@@ -261,7 +261,7 @@ pub async fn remove_loader(
     offline: bool,
     cancel: &Cancellation,
 ) -> Result<Installation> {
-    // D9: returning to Vanilla prepares the game again.
+    // Game-file restriction: returning to Vanilla prepares the game again.
     crate::game_files::check("removing a mod loader (prepares the game again)")?;
     store.get(id)?;
     match loader(&store.root().join(id))? {

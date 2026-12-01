@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please check FEATURES.md and ROADMAP.md first: many features are already planned. Features that bypass Minecraft account ownership checks, enable offline play without a verified account, or bypass a provider's download rules will not be accepted.
+        Please check docs/FEATURES.md first: many features are already planned. Features that bypass Minecraft account ownership checks, enable offline play without a verified account, or bypass a provider's download rules will not be accepted.
   - type: textarea
     id: problem
     attributes:

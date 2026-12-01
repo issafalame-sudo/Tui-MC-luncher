@@ -9,12 +9,12 @@ ALT_ON, ALT_OFF, SHOW = b"\x1b[?1049h", b"\x1b[?1049l", b"\x1b[?25h"
 
 
 class Tui:
-    def __init__(self, binary, root, cols=120, rows=32, env=None):
+    def __init__(self, binary, root, cols=120, rows=32, env=None, args=("tui",)):
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
             # English unless a test asks otherwise (the system language is
             # the default for users who never chose one).
-            os.execve(binary, [binary, "--root", root, "tui"], {**os.environ, "TERM": "xterm-256color", "LC_ALL": "C.UTF-8", **(env or {})})
+            os.execve(binary, [binary, "--root", root, *args], {**os.environ, "TERM": "xterm-256color", "LC_ALL": "C.UTF-8", **(env or {})})
         self.resize(cols, rows)
         self.out = b""
         self.start = time.perf_counter()
@@ -142,6 +142,16 @@ def main():
     # Non-interactive use is refused (stdout redirected).
     p = subprocess.run([binary, "--root", root, "tui"], capture_output=True, stdin=subprocess.DEVNULL, timeout=10)
     check("refuses non-interactive stdin/stdout", p.returncode != 0 and b"interactive terminal" in p.stderr)
+    # Bare `tui-mc`: help when not interactive, the TUI in a terminal.
+    p = subprocess.run([binary, "--root", root], capture_output=True, stdin=subprocess.DEVNULL, timeout=10)
+    check("bare tui-mc without a terminal prints help (exit 0, no TUI)",
+          p.returncode == 0 and b"Usage: tui-mc" in p.stdout and b"\x1b[?1049h" not in p.stdout, str(p.returncode))
+    t = Tui(binary, root, args=())
+    opened = t.read_until(b"Create instance", 15)
+    t.send(b"q")
+    code = t.wait()
+    check("bare tui-mc in a terminal opens the TUI on Home and quits cleanly",
+          bool(opened) and code == 0 and t.out.rfind(b"\x1b[?1049l") > t.out.rfind(b"\x1b[?1049h"), str(code))
 
     starts = []
     for _ in range(a.runs):

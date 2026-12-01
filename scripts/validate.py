@@ -18,10 +18,18 @@ def main() -> int:
         tools = args.tools.expanduser().resolve()
         toolchains = sorted((tools / "rustup/toolchains").glob("stable-*/bin"))
         os.environ["PATH"] = os.pathsep.join([str(tools / "bin"), *map(str, toolchains), os.environ.get("PATH", "")])
-    commands = [
-        ["python3", "scripts/sync_features.py", "--check"],
+    commands = []
+    # Private-repository checks (they need the specification file): skipped,
+    # and said so, where it is absent (the public snapshot).
+    if (ROOT / "scripts/sync_features.py").exists() and (ROOT / "AGENTS.md").exists():
+        commands.append(["python3", "scripts/sync_features.py", "--check"])
+    else:
+        print("NOT RUN: feature-registry check (private specification not present)", flush=True)
+    if any((ROOT / "tests").glob("*.py")):
+        commands.append(["python3", "-m", "unittest", "discover", "-s", "tests", "-v"])
+    commands += [
         ["python3", "scripts/check_workflows.py"],
-        ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"],
+        ["python3", "scripts/check_docs.py", *(["--private"] if (ROOT / "AGENTS.md").exists() else [])],
         ["cargo", "fmt", "--all"],
         ["cargo", "fmt", "--all", "--", "--check"],
         ["cargo", "check", "--workspace", "--all-targets", "--all-features", "--locked"],
@@ -50,6 +58,9 @@ def main() -> int:
         ["python3", "scripts/smoke.py"],
         ["env", "PRISM_SMOKE_BIN=target/cli-only/release/tui-mc", "python3", "scripts/smoke.py"],
         ["python3", "scripts/tui_pty.py", "target/release/tui-mc"],
+        # install.sh / uninstall.sh scenarios (isolated prefixes, simulated
+        # platforms; no network, no source build: see TESTING.md for those).
+        ["python3", "scripts/test_install.py", "--binary", "target/release/tui-mc"],
     ])
     if os.environ.get("PRISM_PTY_ROOT") and os.environ.get("PRISM_PTY_INSTANCE"):
         commands.append(["python3", "scripts/progress_pty.py", "target/release/tui-mc", "--root", os.environ["PRISM_PTY_ROOT"], "--instance", os.environ["PRISM_PTY_INSTANCE"]])

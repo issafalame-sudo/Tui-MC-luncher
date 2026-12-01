@@ -25,7 +25,7 @@ core services as the CLI.
 
 `tui-mc tui` now opens on **Home**: a large title, your instances and **+ Create instance** last. Enter opens an instance's **workspace**; Escape returns Home.
 
-The full navigation, keys, the Escape order, the creation screen, Settings and About are described in [TUI-NAVIGATION.md](TUI-NAVIGATION.md); the languages in [LOCALIZATION.md](LOCALIZATION.md). Real text captures: [TUI-CAPTURES-0.1.0-dev.11.md](TUI-CAPTURES-0.1.0-dev.11.md).
+The full navigation, keys, the Escape order, the creation screen, Settings and About are described in [TUI-NAVIGATION.md](TUI-NAVIGATION.md); the languages in [LOCALIZATION.md](LOCALIZATION.md).
 
 The screen sections below predate dev.11. Their keys still apply inside the workspace, with these differences:
 

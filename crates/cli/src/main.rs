@@ -30,7 +30,7 @@ mod tui;
     name = "tui-mc",
     version,
     about = "TUI MC Launcher: a terminal Minecraft: Java Edition launcher (experimental technical pre-alpha; not affiliated with Mojang, Microsoft or Prism Launcher)",
-    after_help = "Examples:\n  tui-mc version info latest-release\n  tui-mc java install --minecraft latest-release\n  tui-mc instance prepare survival\n  tui-mc logs survival --follow\n\nExperimental Vanilla preparation/launch engine. Real launch requires authorized Microsoft/Minecraft authentication; see AUTH_SETUP.md. No guest/token bypass. Run `tui-mc tui` for the interactive interface."
+    after_help = "Examples:\n  tui-mc                      (in a terminal: opens the interactive interface)\n  tui-mc instance create survival --version 1.21.1\n  tui-mc version info latest-release\n  tui-mc java install --minecraft latest-release\n  tui-mc resourcepack install <project> --instance survival --dry-run\n  tui-mc doctor report --output report.txt\n\nTemporary restrictions of this technical pre-alpha: Minecraft's game files (client, libraries, assets) are not downloaded, so preparing or repairing instances, installing mod loaders and `version fetch` are refused until Microsoft sign-in and ownership verification exist. Launching also needs authorized Microsoft/Minecraft authentication; see docs/AUTH_SETUP.md. There is no guest or token bypass."
 )]
 struct Cli {
     /// Isolate all launcher directories beneath this path (portable/testing mode).
@@ -85,7 +85,7 @@ enum Command {
         #[command(subcommand)]
         command: SystemCommand,
     },
-    /// Resolve official Minecraft manifests and prefetch verified shared-cache content.
+    /// Resolve official Minecraft manifests and show version information (prefetching game files is temporarily disabled in this pre-alpha (needs Minecraft's game files)).
     Version {
         #[command(subcommand)]
         command: VersionCommand,
@@ -133,7 +133,7 @@ enum VersionCommand {
         #[arg(long)]
         offline: bool,
     },
-    /// Prefetch the client, optionally assets/libraries, into the shared verified cache. Does not install/launch a game.
+    /// Prefetch the client, assets and libraries into the shared cache: temporarily disabled in this pre-alpha (needs Minecraft's game files).
     Fetch {
         id: String,
         #[arg(long)]
@@ -252,7 +252,7 @@ enum InstanceCommand {
     Validate { id: String },
     /// Read-only offline verification of every prepared content/native file.
     Verify { id: String },
-    /// Verify/repair client, libraries, natives and asset layouts; does not authenticate or launch.
+    /// Verify/repair client, libraries, natives and assets: temporarily disabled in this pre-alpha (needs Minecraft's game files). Use `instance verify` for local checks.
     Prepare {
         id: String,
         #[arg(long)]
@@ -260,7 +260,7 @@ enum InstanceCommand {
         #[arg(long)]
         install_java: bool,
     },
-    /// Reserve an instance directory and write metadata; version is not remotely validated yet.
+    /// Reserve an instance directory and write its metadata (no game files). `--loader` is temporarily disabled in this pre-alpha (needs Minecraft's game files).
     Create {
         /// Portable identifier: a-z, 0-9, - and _; not a filesystem path.
         id: String,
@@ -273,7 +273,7 @@ enum InstanceCommand {
         /// Validate and show the operation without writing files.
         #[arg(long)]
         dry_run: bool,
-        /// Optional loader prepared right after creation (downloads official content).
+        /// Loader to install right after creation: temporarily disabled in this pre-alpha (needs Minecraft's game files).
         #[arg(long,value_parser=["vanilla","fabric","quilt","forge","neoforge"],default_value="vanilla")]
         loader: String,
         #[arg(long)]
@@ -317,7 +317,7 @@ enum SystemCommand {
 
 #[derive(Debug, Subcommand)]
 enum ImportCommand {
-    /// Prism Launcher: list instances, preview one, or copy it into a new isolated instance.
+    /// Prism Launcher: list instances, preview one, or copy it into a new isolated instance. Instances that use a mod loader are temporarily refused in this pre-alpha (needs Minecraft's game files).
     Prism {
         /// Prism instance folder name (omit with --list).
         name: Option<String>,
@@ -478,6 +478,14 @@ fn render_output(
 
 fn run(cli: &Cli) -> Result<ExitCode> {
     let Some(command) = &cli.command else {
+        // Bare `tui-mc` opens the TUI in an interactive terminal (as
+        // `tui-mc tui` does); scripts, pipes, `TERM=dumb`, `--json` and
+        // `--quiet` get the help instead, and so does the CLI-only build.
+        #[cfg(feature = "tui")]
+        if !cli.json && !cli.quiet && tui::interactive() {
+            let paths = AppPaths::discover(cli.root.as_deref())?;
+            return tui::run(&paths, cli.root.as_deref());
+        }
         Cli::command()
             .print_help()
             .map_err(|e| Error::io("write help to", "stdout", e))?;
@@ -901,7 +909,7 @@ fn run(cli: &Cli) -> Result<ExitCode> {
                         .transpose()?;
                     let mut installed = None;
                     if kind.is_some() && !dry_run {
-                        // D9: refused before the instance is created.
+                        // Game-file restriction: refused before the instance is created.
                         tui_mc_core::game_files::check("creating an instance with a mod loader")?;
                     }
                     if !dry_run {
@@ -1403,7 +1411,7 @@ fn import_command(cli: &Cli, paths: &AppPaths, command: &ImportCommand) -> Resul
         .clone()
         .ok_or_else(|| Error::Invalid("the Prism instance declares no Minecraft version".into()))?;
     if instance.loader.is_some() {
-        // D9: a loader instance needs the game files; refused before creating.
+        // Game-file restriction: a loader instance needs the game files; refused before creating.
         tui_mc_core::game_files::check("importing an instance that uses a mod loader")?;
     }
     store.create(&store.plan(&id, Some(&instance.name), &mc)?)?;

@@ -1,5 +1,5 @@
 //! Temporary restriction on Minecraft's proprietary game files (owner
-//! decision D9, 0.1.0-dev.13).
+//! decision, 0.1.0-dev.13).
 //!
 //! Until Microsoft sign-in and game-ownership verification are available,
 //! the launcher does not download Minecraft's client or server JARs, their
@@ -19,7 +19,7 @@
 //! preparation engine against synthetic local fixtures (`cfg(test)`,
 //! compiled out of every build). Lifting the restriction for real is a
 //! source change, made only once authentication and ownership checks
-//! exist (see KNOWN_ISSUES.md and docs/RELEASE-DECISIONS.md, D9).
+//! exist (see docs/KNOWN_ISSUES.md).
 use crate::{Error, Result};
 
 /// The restriction is part of this build.

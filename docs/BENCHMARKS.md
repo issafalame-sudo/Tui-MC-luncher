@@ -62,7 +62,7 @@ Both profiles: thin LTO, one codegen unit, stripped symbols, unwind panic behavi
 
 GNU time reported user/system time `0.00/0.00` seconds for each single sample (below measurement precision). `s` saved 143,016 bytes (~11.7%); both candidates are far below the indicative 20 MB goal at this early scope. Keep `opt-level=3` as the provisional default: this tiny workload does not justify optimizing the future launch/download engine for size. Re-evaluate as features/dependencies grow; no universal or final profile choice is claimed.
 
-The final-code measurement and binary size are recorded in `docs/VALIDATION-0.1.0-dev.1.md`; do not assume the preliminary table above describes later edits.
+The final-code measurement and binary size are recorded in a maintainers' development report; do not assume the preliminary table above describes later edits.
 
 ## Final-code measurement
 

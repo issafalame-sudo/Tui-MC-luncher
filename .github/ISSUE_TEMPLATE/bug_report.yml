@@ -9,7 +9,7 @@ body:
 
         **Privacy:** do not paste access tokens, passwords, full home-directory paths, or anything you would not want public. Prefer the sanitized report from `tui-mc doctor report` (or **Report a bug** in the TUI: `b` on Home), and read it before attaching it.
 
-        **Security vulnerabilities:** do not open a public issue. See SECURITY.md (private vulnerability reporting).
+        **Security vulnerabilities:** do not open a public issue. See docs/SECURITY.md (private vulnerability reporting).
   - type: input
     id: version
     attributes:

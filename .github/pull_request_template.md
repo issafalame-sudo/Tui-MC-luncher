@@ -16,7 +16,7 @@
 
 - [ ] No tokens, credentials, personal paths or real user data in code, tests, fixtures or logs
 - [ ] New user-visible text added to both `crates/cli/locales/en.toml` and `fr.toml`
-- [ ] `FEATURES.md` / `docs/feature-status.json` updated if a feature's status changed (`python3 scripts/sync_features.py`)
-- [ ] `CHANGELOG.md` updated for user-visible changes
+- [ ] Documentation in `docs/` updated (and `docs/CHANGELOG.md` for user-visible changes); mention in the description if a feature's status in `docs/FEATURES.md` changes
+- [ ] `python3 scripts/check_docs.py` passes (only `README.md` at the root; links resolve)
 - [ ] Destructive operations ask for confirmation and are documented
 - [ ] New dependencies justified (license, maintenance, size) and accepted by `cargo deny check`

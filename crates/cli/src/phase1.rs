@@ -243,7 +243,7 @@ pub(super) fn prepare(
     offline: bool,
     install_java: bool,
 ) -> Result<()> {
-    // D9: refused before the progress display starts (the core refuses too).
+    // Game-file restriction: refused before the progress display starts (the core refuses too).
     tui_mc_core::game_files::check("preparing the game (client, libraries, assets)")?;
     let prepared =
         super::milestone4::progress_operation(cli, paths, |downloads, cancel| async move {
@@ -320,9 +320,9 @@ pub(super) fn run(cli: &Cli, paths: &AppPaths, command: &Commands) -> Result<Exi
         Commands::Account { command } => match command {
             AccountCommand::Setup => output(
                 cli,
-                &serde_json::json!({"configured":false,"instructions":"AUTH_SETUP.md","ownership_bypass":false}),
+                &serde_json::json!({"configured":false,"instructions":"docs/AUTH_SETUP.md","ownership_bypass":false}),
                 || {
-                    "See AUTH_SETUP.md: register your own authorized public client and confirm Minecraft service access. Never provide passwords or private client secrets.".into()
+                    "See docs/AUTH_SETUP.md: register your own authorized public client and confirm Minecraft service access. Never provide passwords or private client secrets.".into()
                 },
             )?,
             AccountCommand::Login => {
@@ -613,7 +613,7 @@ pub(super) fn launch_command(cli: &Cli, paths: &AppPaths, args: &LaunchArgs) -> 
                         out.push(format!("extra arguments: {}", j.extra_args.join(" ")));
                     }
                 }
-                out.push("Nothing was started. A real launch needs Microsoft/Minecraft authentication (pending approval; see AUTH_SETUP.md).".into());
+                out.push("Nothing was started. A real launch needs Microsoft/Minecraft authentication (pending approval; see docs/AUTH_SETUP.md).".into());
                 out.join("\n")
             },
         )?;

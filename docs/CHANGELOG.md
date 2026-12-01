@@ -2,7 +2,7 @@
 
 ## 0.1.0-dev.13 — experimental (public pre-alpha preparation; nothing published)
 
-### D9: Minecraft's game files are not downloaded (temporary restriction)
+### Minecraft's game files are not downloaded (temporary restriction)
 - **What:** until Microsoft sign-in and ownership verification exist, this build refuses to download Minecraft's client, libraries and assets.
 - **Where it is enforced:** in the core (`game_files`), before anything is created, locked or downloaded:
   - preparation, repair, and loader installation, change or removal;
@@ -46,7 +46,7 @@
   - cargo-fuzz harnesses (`fuzz/`, nightly).
 - **Release tooling:**
   - `scripts/package_release.py`: allow-listed Linux archive, third-party notices (cargo-about), CycloneDX SBOM, `SHA256SUMS`, archive re-verification, extracted-binary smoke test, glibc requirement check;
-  - `packaging/INSTALL.md`.
+  - `docs/INSTALL.md`.
 - **GitHub files** (never run):
   - workflows: CodeQL, fuzz, coverage, manual draft release with provenance attestation; a CI hardening and a Linux PTY job;
   - Dependabot;
@@ -54,15 +54,31 @@
   - `scripts/check_workflows.py` (pinned SHAs, permissions, timeouts, no expression interpolation in scripts).
 - **Documentation:**
   - a public README and SECURITY policy (GitHub private vulnerability reporting); docs/TESTER-GUIDE.md; tester and contributor sections in CONTRIBUTING.md;
-  - docs/PUBLICATION-AUDIT.md, docs/RELEASE-DECISIONS.md, docs/RELEASE-CHECKLIST.md, docs/GITHUB-SETUP.md;
+  - release-management records (publication audit, release decisions and checklist, GitHub setup), kept in the private development repository;
   - draft release notes for 0.1.0-pre-alpha.1;
-  - the previous developer README moved to docs/DEVELOPMENT-NOTES.md.
+  - the previous developer README became the private development notes.
+
+### Added (installation)
+- **`install.sh`:** installs `tui-mc` into `~/.local/bin` (or `--prefix`).
+  - **Release first:** it prefers a published GitHub Release that matches the system (x86_64, glibc 2.34+), verified by SHA-256 and an archive allow-list before anything runs. `--pre-alpha` and `--release TAG` select one.
+  - **Source fallback:** `cargo build --release --locked`, offered only explicitly, with per-distribution instructions for missing prerequisites.
+  - **Safety:** atomic installation, interruption-safe; it never replaces an unrelated `tui-mc` without `--force`.
+  - **Never:** sudo, system packages, shell-file edits, or touching launcher data.
+- **`uninstall.sh`:** removes only the recorded, unchanged executable and its record (dry run available), and lists the launcher data it keeps.
+- **Scenario harness:** `scripts/test_install.py`, part of the gate and CI.
 
 ### Changed
+- **Repository structure:**
+  - `README.md` is the only Markdown file at the repository root; all other documentation lives in `docs/` (the install guide moved from `packaging/` to `docs/INSTALL.md`);
+  - GitHub finds `docs/SECURITY.md` and `docs/CONTRIBUTING.md` there;
+  - `scripts/check_docs.py` checks the structure, every relative link, and every `docs/` path named in source, scripts and workflows;
+  - the public snapshot (`scripts/export_public.py`) leaves out the private specification, the feature-register tooling, development reviews and validation reports, the roadmap and design notes.
+- **Bare `tui-mc`** opens the TUI in an interactive terminal (like `tui-mc tui`); from a script, a pipe, `TERM=dumb`, or with `--json`/`--quiet`, it prints the help instead.
+- **Command-line help** no longer advertises the temporarily restricted commands as examples, and each restricted command says so in its own help.
 - **Task titles are localized** (English and French). Tasks carry a typed kind, and the history records a stable operation name for it.
 - **Text fields** accept up to 16 KiB and warn instead of silently truncating.
 
-### Fixed (independent review of dev.12, docs/REVIEW-0.1.0-dev.13.md)
+### Fixed (independent review of dev.12, a maintainers' development report)
 - **Cache cleanup:**
   - it could delete files that generated loader installations or locally imported content depend on, and the previous versions kept for rollback (F1, F4);
   - it could race with an install in progress (F2): installs now take a shared cache lock, and cleanup an exclusive one.
@@ -103,9 +119,9 @@
   - favorites listed first (`f`); groups (`m`; the filter matches them); built-in icons with ASCII fallbacks (`i`); manual moves (`K`/`J`);
   - kept by instance id in `<data>/tui/organization.json`, with changes from several launcher sessions merged.
 - **French:** the TUI's remaining English text moved into the catalogs (1,251 keys per language): the review, conflicts, task results, worlds, servers, datapacks, resource packs, shaders, console, dialogs, notes and help descriptions. Exceptions are listed in docs/LOCALIZATION.md.
-- **docs/PRE-ALPHA-READINESS.md:** what a public technical preview still needs, by owner decision, external account, missing work and blockers.
+- **Pre-alpha readiness assessment:** what a public technical preview still needs, by owner decision, external account, missing work and blockers.
 
-### Fixed (independent review of dev.11; see docs/REVIEW-0.1.0-dev.12.md)
+### Fixed (independent review of dev.11; see a maintainers' development report)
 - **Wrong instance:**
   - A shader-pack analysis finishing after switching instance could open (and apply to) the other instance's settings.
   - A resource-pack order listing could open over another workspace.
@@ -201,7 +217,7 @@
   - **Selection screen:** a partially successful batch now removes the projects of the kinds it committed from the selection.
 - **PageUp/PageDown page size** was a process-wide value, shared between parallel tests. It is now per thread.
 
-### Fixed (independent review of dev.10; see docs/REVIEW-0.1.0-dev.11.md)
+### Fixed (independent review of dev.10; see a maintainers' development report)
 - **Leaking exceptions:** one-time pre-release exceptions (`e`) and the batch policy override (`p`) outlived a cancelled or failed review, and leaked into later Browse single installs. They now end with their review, and single installs never use them.
 - **Single-plan approval:** TUI single-plan installs and update-all with a pre-release that needed approval failed after `y`. The confirmation now lists those pre-releases, and `y` approves exactly them for that plan.
 - **Instance target:** a plan approved or paused for one Minecraft version or loader could be applied after the instance changed. `apply` now re-checks the target, and the fingerprint includes it.
@@ -280,7 +296,7 @@
   - `/` searches Modrinth datapacks and installs a verified one.
 - **Settings:** default installation policy (`i`), persistent selections (`s`), history retention (`h`) and clear every selection (`X`). They are saved in `tui.toml` (`selections`, `history`) together with theme, borders and density.
 
-### Fixed (independent review of dev.9; see docs/REVIEW-0.1.0-dev.10.md)
+### Fixed (independent review of dev.9; see a maintainers' development report)
 - **Pause and cancel in Tasks:**
   - Cancelling a task while it was pausing left a "paused" task that could not resume and kept the batch busy until restart. It now ends as cancelled and releases the batch.
   - Pausing a multi-kind batch after one kind was applied was reported as a failure, and resuming would have replayed the applied kind. It now pauses, and resumes only the remaining kinds.
@@ -351,7 +367,7 @@
   - 12 new smoke checks (132 in total);
   - the TUI split into `batch.rs`, `console_ui.rs`, `dialogs.rs`, `shaders_ui.rs`, `worlds_ui.rs` and `packs.rs` (`mod.rs` went from 4,087 to about 2,440 lines).
 
-### Fixed (independent review of dev.8; see docs/REVIEW-0.1.0-dev.9.md)
+### Fixed (independent review of dev.8; see a maintainers' development report)
 - **Batch planning:**
   - A batch containing a project and another project's exact pin of it (e.g. `[iris, sodium]`) failed where a single install worked.
   - A retargeted version's required dependencies were not resolved.
@@ -419,7 +435,7 @@
   - hashes and sizes verified as before.
 - **Oculus configuration.** `config/oculus.properties` with Iris's keys, verified from the Oculus source.
 
-### Fixed (independent review of dev.7; see docs/REVIEW-0.1.0-dev.8.md)
+### Fixed (independent review of dev.7; see a maintainers' development report)
 - A pack update now re-verifies its plan under the lock (moved, changed and added files, and the archive hash) and recovers both journals first. Before, a file edited after planning could be lost; the dev.7 notes claimed this fix but it had not actually been applied.
 - TUI worker tasks run on the blocking pool, so file work no longer starves signal and progress handling. A task panic is reported as a failure, and the terminal is restored only for UI-thread panics.
 - Background results no longer replace an open dialog, so a stray `y` can't confirm an unseen plan.
@@ -454,7 +470,7 @@
 - Imported or hand-edited content records are validated before their names are used as paths; Prism imports never copy `.prism*` files.
 - Iris `.txt`/`iris.properties` edits preserve Latin-1 bytes (no double encoding).
 - Automatic updates no longer downgrade entries without a recorded date (Prism/modpack origin); a no-op pack update no longer replaces the rollback target; `modpack update` stays on the instance's Minecraft version; managed updates are recognised in pack plans.
-- Others: see docs/REVIEW-0.1.0-dev.7.md.
+- Others: see a maintainers' development report.
 
 ### Changed
 - Installation commit carries the previous generation as raw JSON (no decoding): offline-preparation peak RSS back to 14.6 MiB (CLI-only) / 15.6 MiB (TUI build).
@@ -475,7 +491,7 @@
 - `docs/CURSEFORGE.md` (requirements; integration disabled), `scripts/bench_content.py`.
 
 ### Fixed
-- All confirmed findings of the independent dev.5 review (R1–R11, R13) and nine defects found by live testing; see docs/REVIEW-0.1.0-dev.6.md.
+- All confirmed findings of the independent dev.5 review (R1–R11, R13) and nine defects found by live testing; see a maintainers' development report.
 - Fabric loaders without `min_java_version` (e.g. 0.14.22) now derive the Java floor from class files instead of failing.
 
 ### Changed
@@ -485,7 +501,7 @@
 ## 0.1.0-dev.5 — experimental (Phase 1 incomplete; Phase 2/3 work in progress)
 
 - Preserve and complete OpenCode's dev.5 work; restore compilation/formatting and
-  resolve every handover finding (see `docs/REVIEW-0.1.0-dev.5.md`).
+  resolve every handover finding (see a maintainers' development report).
 - Typed `LoaderKind` (Fabric, Quilt, Forge, NeoForge) compatible with dev.4 records;
   loader-specific messages and per-loader CLI help; `remove` refuses another loader.
 - Quilt: live resolution fixed (meta publishes no Java minimum; derived from the
@@ -528,8 +544,8 @@
 - Fix JVM override/injection validation, canonical runtime leases, typed detached
   forwarding/PID readiness/graceful startup cancellation, accepted-control request loss,
   pipe-drain playtime, historical crash attribution and bounded cancellable file hashing.
-- Preserve historical reports; current review/results in `docs/REVIEW-0.1.0-dev.4.md`
-  and `docs/VALIDATION-0.1.0-dev.4.md`. No commit/tag/push/publication or license selection.
+- Preserve historical reports; current review/results in a maintainers' development report
+  and a maintainers' development report. No commit/tag/push/publication or license selection.
 
 ## 0.1.0-dev.3 — 2026-11-29 (experimental, Phase 1 incomplete)
 
@@ -553,7 +569,7 @@
 
 ## 0.1.0-dev.2 — 2026-11-29 (experimental, Phase 1 in progress)
 
-- Independently review all Phase 0 source, tests, scripts, dependencies and CI; record findings in `docs/PHASE0-REVIEW.md`.
+- Independently review all Phase 0 source, tests, scripts, dependencies and CI; record findings in a maintainers' development report.
 - Replace exposed partial instance creation with locked staging, Linux no-replacement atomic publication, safe normal-error cleanup and restartable recovery. Add real killed-process, concurrent reader/writer, unexpected-content and late-destination regressions.
 - Fix no-follow metadata opens/FIFO handling, empty existing config acceptance, directory durability, fallible stderr reporting and fork-inherited lock release.
 - Evaluate current PortableMC source before choosing independent async service boundaries; record official documentation observations and authentication blockers.

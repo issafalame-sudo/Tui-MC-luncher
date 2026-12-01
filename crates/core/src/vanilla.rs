@@ -48,7 +48,7 @@ impl VanillaInstaller {
         offline: bool,
         cancel: &Cancellation,
     ) -> Result<Prepared> {
-        // D9: before any lookup, lock, cache lease or download.
+        // Game-file restriction: before any lookup, lock, cache lease or download.
         crate::game_files::check("preparing the game (client, libraries, assets)")?;
         let instance = store.get(id)?;
         // After the lookup: a missing instance fails without creating the cache.

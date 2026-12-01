@@ -2291,7 +2291,7 @@ fn creation_validates_and_creates_only_after_confirmation()
         true,
         "",
     );
-    // D9: a loader needs Minecraft's game files: refused before anything
+    // Game-file restriction: a loader needs Minecraft's game files: refused before anything
     // is created, with the localized explanation.
     assert!(
         app.validate_custom()
@@ -4086,7 +4086,7 @@ fn bug_report_is_previewed_exported_and_private_by_default()
     Ok(())
 }
 
-/// D9: the TUI's own routes to the game files (Overview `p` prepare, `r`
+/// Game-file restriction: the TUI's own routes to the game files (Overview `p` prepare, `r`
 /// repair) are refused by the core with the localized explanation, and
 /// nothing is created; the task fails visibly instead of downloading.
 #[test]

@@ -118,7 +118,7 @@ impl VerifiedSession {
 pub struct MicrosoftProvider;
 impl AuthProvider for MicrosoftProvider {
     async fn authenticate(&self, _: &Cancellation) -> Result<SessionGrant> {
-        Err(Error::Invalid("Microsoft/Minecraft authorization is not configured; see AUTH_SETUP.md. No guest/token bypass is available".into()))
+        Err(Error::Invalid("Microsoft/Minecraft authorization is not configured; see docs/AUTH_SETUP.md. No guest/token bypass is available".into()))
     }
 }
 

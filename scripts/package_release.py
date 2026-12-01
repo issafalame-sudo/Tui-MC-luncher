@@ -52,9 +52,9 @@ TARGET = "x86_64-unknown-linux-gnu"
 DOCS = [
     ("LICENSE", "LICENSE"),
     ("README.md", "README.md"),
-    ("INSTALL.md", "packaging/INSTALL.md"),
-    ("KNOWN_ISSUES.md", "KNOWN_ISSUES.md"),
-    ("SECURITY.md", "SECURITY.md"),
+    ("INSTALL.md", "docs/INSTALL.md"),
+    ("KNOWN_ISSUES.md", "docs/KNOWN_ISSUES.md"),
+    ("SECURITY.md", "docs/SECURITY.md"),
 ]
 GENERATED = ["THIRD-PARTY-NOTICES.txt", "SBOM.cdx.json", "RELEASE-NOTES.md"]
 EXE = "tui-mc"
@@ -131,36 +131,41 @@ def repository():
     return tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["repository"]
 
 
-def rewrite_links(staging, names):
-    """Markdown links in archived documents must work inside the archive:
-    `packaging/INSTALL.md` and links to files the archive contains point to
-    the archived file; other repository-relative links point to the public
-    repository. Returns the number of links changed."""
-    in_archive = {"packaging/INSTALL.md": "INSTALL.md", **{n: n for n in names}}
+def rewrite_links(staging, docs):
+    """Markdown links in archived documents must work inside the archive.
+    Each link is resolved against the repository path of the document it
+    appears in. A link to a file the archive contains points to the archived
+    file (at the archive root); any other repository-relative link points to
+    the public repository. Prose mentions of archived `docs/...` files are
+    renamed too. Returns the number of links changed."""
+    in_archive = {src: name for name, src in docs}
     base = repository().rstrip("/") + "/blob/main/"
     changed = 0
+    for name, src in docs:
+        p = staging / name
+        if p.suffix != ".md":
+            continue
+        srcdir = os.path.dirname(src)
 
-    def fix(m):
-        nonlocal changed
-        target, anchor = m.group(2), m.group(3) or ""
-        if re.match(r"[a-z]+:", target):
-            return m.group(0)
-        clean = target.removeprefix("./")
-        while clean.startswith("../"):
-            clean = clean[3:]
-        new = in_archive.get(clean) or base + clean
-        if new == target:
-            return m.group(0)
-        changed += 1
-        text = m.group(1)
-        if text == f"[{target}]":
-            text = f"[{new.removeprefix(base)}]"
-        return f"{text}({new}{anchor})"
+        def fix(m):
+            nonlocal changed
+            label, target, anchor = m.group(1), m.group(2), m.group(3) or ""
+            if re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", target):
+                return m.group(0)
+            repo_path = os.path.normpath(os.path.join(srcdir, target))
+            new = in_archive.get(repo_path) or base + repo_path
+            if new == target:
+                return m.group(0)
+            changed += 1
+            if label == f"[{target}]":
+                label = f"[{new if repo_path in in_archive else repo_path}]"
+            return f"{label}({new}{anchor})"
 
-    for n in names:
-        p = staging / n
-        if p.suffix == ".md":
-            p.write_text(re.sub(r"(\[[^\]]*\])\(([^)#\s]+)(#[^)\s]*)?\)", fix, p.read_text()))
+        text = re.sub(r"(\[[^\]]*\])\(([^)#\s]+)(#[^)\s]*)?\)", fix, p.read_text())
+        for archived_name, archived_src in docs:
+            if archived_src != archived_name:
+                text = text.replace(archived_src, archived_name)
+        p.write_text(text)
     return changed
 
 
@@ -275,7 +280,7 @@ def main():
     shutil.copyfile(binary, staging / EXE)
     for name, src in DOCS:
         shutil.copyfile(ROOT / src, staging / name)
-    links = rewrite_links(staging, [n for n, _ in DOCS])
+    links = rewrite_links(staging, DOCS)
     gen = generate(staging, a.release_notes, version)
     # No member may carry the builder's home directory or user name.
     user = os.environ.get("USER", "")

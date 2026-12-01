@@ -21,7 +21,7 @@
 - **Release tooling (outside the program):**
   - `scripts/package_release.py`: allow-listed archive, notices, SBOM, checksums, verification;
   - `scripts/check_workflows.py`: workflow policy;
-  - `packaging/about.toml` and `about.hbs` (cargo-about), `packaging/INSTALL.md`.
+  - `packaging/about.toml` and `about.hbs` (cargo-about), `docs/INSTALL.md`.
 
 ## dev.12 additions
 
@@ -66,7 +66,7 @@
 - **Preferences:** `theme::save_changes` writes `tui.toml` under the state lock and only the values this process changed (merged with other processes' saved values; unknown keys kept).
 - **Download manager:** one per TUI session (shared HTTPS client, pool and connection limit); tasks clone it, adding their own progress reporter.
 - **Rendering:** Ratatui's `layout-cache` feature is enabled (it was off with the default features since dev.7), so unchanged layouts are not re-solved every frame. Home builds only visible rows.
-- **Build profile:** release uses fat LTO (measured; see BENCHMARKS.md).
+- **Build profile:** release uses fat LTO (measured; see docs/BENCHMARKS.md).
 
 ## dev.10 additions
 - **`content/policy.rs`:**
@@ -156,7 +156,7 @@ Still two crates; the CLI only parses, renders and calls core APIs.
   processors through `sandbox` and returns a `ResolvedLoader` cached under
   `<cache>/metadata/<kind>/resolved-*.json`. A cached plan whose local files verify
   is reused without re-running processors (offline repair).
-- `sandbox` — bubblewrap + prlimit job runner (see SECURITY.md) and JAR manifest parsing.
+- `sandbox` — bubblewrap + prlimit job runner (see docs/SECURITY.md) and JAR manifest parsing.
 - `downloads` — `prism-local:` artifacts: launcher-produced content imported into the
   same content-addressed cache, never fetched from a network.
 - `archives` — one validation policy for every ZIP/JAR, bounded entry extraction,
@@ -217,7 +217,7 @@ native generations are removed only under that lock, never user saves/configs.
 `auth` is a trusted-provider boundary: a verified, nonexpired ownership grant is needed
 by `launch::build`. The production provider currently fails closed, without accepting
 arbitrary CLI tokens. Test-only providers never make a Minecraft authentication request.
-Credential-backend interfaces fail explicitly when unavailable. AUTH_SETUP.md records
+Credential-backend interfaces fail explicitly when unavailable. docs/AUTH_SETUP.md records
 what is confirmed and what still requires official service authorization/documentation.
 
 `launch` creates direct argument arrays and secret-redacted previews. `process` owns
@@ -250,7 +250,7 @@ Configuration and each instance manifest are UTF-8 TOML, maximum 64 KiB per read
 
 `data/instances/<id>/instance.toml` schema 1 contains `schema_version`, `id`, `name`, the explicitly supplied `minecraft_version`, and `created_at_unix`. Creation reserves an empty `minecraft/`; dev.3 preparation subsequently materializes installation state. Loading validates schema and that manifest ID matches its directory. Sorting is deterministic, case-sensitive Unicode lexicographic by name, then ID; locale-aware sorting is not implemented.
 
-Instance creation now stages the complete directory under an OS writer lock, fsyncs it and atomically publishes it (Linux NOREPLACE). Readers never observe a partial stage. Recognized abandoned creation scratch is recovered on the next create or explicit `instance recover`; cleanup preflights contents and never recursively deletes. Unexpected content and legacy incomplete final instances are preserved. See `docs/PHASE0-REVIEW.md` for the transaction protocol and regression tests.
+Instance creation now stages the complete directory under an OS writer lock, fsyncs it and atomically publishes it (Linux NOREPLACE). Readers never observe a partial stage. Recognized abandoned creation scratch is recovered on the next create or explicit `instance recover`; cleanup preflights contents and never recursively deletes. Unexpected content and legacy incomplete final instances are preserved.
 
 **Limits:** store paths must be controlled by the same trusted OS user. Unix regular-file opens use no-follow/nonblocking flags and validate the opened descriptor; writes refuse existing ancestor symlinks. Malicious same-user ancestor replacement is not a sandbox boundary. Other-platform publication/durability remains experimental pending native tests. Further descriptor-relative confinement is required before untrusted imports.
 
@@ -258,7 +258,7 @@ Only schema 1 exists. Unknown schemas are refused rather than downgraded. Future
 
 ## Planned boundaries
 
-Phase 1 implements reusable HTTP/download services, manifests/rules, Java installation and an authentication-independent launch engine; real account authentication remains pending. Authentication must enforce ownership even if a reusable library supports unrestricted offline launching. Tokens belong in a secure credential backend, never TOML. Preserve async event/progress/cancellation APIs before the TUI and streaming/bounded concurrency for downloads. Spawn Java directly with argument arrays, never shell-interpolated strings. Complex component reuse remains gated on current API/license/security review (see `docs/PHASE1-RESEARCH.md`).
+Phase 1 implements reusable HTTP/download services, manifests/rules, Java installation and an authentication-independent launch engine; real account authentication remains pending. Authentication must enforce ownership even if a reusable library supports unrestricted offline launching. Tokens belong in a secure credential backend, never TOML. Preserve async event/progress/cancellation APIs before the TUI and streaming/bounded concurrency for downloads. Spawn Java directly with argument arrays, never shell-interpolated strings. Complex component reuse remains gated on current API/license/security review.
 
 Phase 2 loader adapters consume the same manifests/download services. Phase 3 content providers share a dependency resolver and transactional installer. Phase 4 imports are read-only against the original Prism tree. Phase 5 owns terminal restoration and event-driven rendering only, with no duplicated domain logic. Phase 6 adds backup/rollback and further isolated adapters. Dynamic plugin loading is deferred until the engine is stable.
 
@@ -268,4 +268,4 @@ Phase 2 loader adapters consume the same manifests/download services. Phase 3 co
 
 `minecraft` validates the dynamic official index, snapshots it atomically for explicitly requested offline use, follows hash-bound metadata descriptors, parses bounded library/asset models and prepares shared-cache downloads. It refuses unsupported inheritance/rule/legacy cases. It is not yet an installer/launch builder or an entitlement verifier.
 
-`java` searches bounded, deduplicated JAVA_HOME/PATH/managed candidates, executes fixed bounded property probes without shells, normalizes architecture and resolves the exact metadata-declared major. dev.3 adds installation/preparation/process/log services described above. Authentication, secure accounts and real game validation remain incomplete, never bypassed. PortableMC reuse evaluation and official API observations are in `docs/PHASE1-RESEARCH.md`.
+`java` searches bounded, deduplicated JAVA_HOME/PATH/managed candidates, executes fixed bounded property probes without shells, normalizes architecture and resolves the exact metadata-declared major. dev.3 adds installation/preparation/process/log services described above. Authentication, secure accounts and real game validation remain incomplete, never bypassed.

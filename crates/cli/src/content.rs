@@ -515,7 +515,7 @@ pub(super) enum ModpackCommand {
         #[arg(long = "optional")]
         optional: Vec<String>,
     },
-    /// Create a new instance from a local .mrpack or a Modrinth modpack project.
+    /// Create a new instance from a local .mrpack or a Modrinth modpack project. Packs that need a mod loader are temporarily refused in this pre-alpha (needs Minecraft's game files).
     Install {
         /// Local .mrpack file or Modrinth project (with --version for a specific one).
         source: String,
@@ -1976,7 +1976,7 @@ pub(super) async fn create_from_pack(
 ) -> Result<Option<tui_mc_core::installation::Installation>> {
     let store = store(paths)?;
     if plan.loader.is_some() {
-        // D9: the pack's loader needs the game files; refused before any
+        // Game-file restriction: the pack's loader needs the game files; refused before any
         // download or instance is created.
         tui_mc_core::game_files::check("installing a modpack that uses a mod loader")?;
     }

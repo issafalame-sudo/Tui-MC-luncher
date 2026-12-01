@@ -1,7 +1,7 @@
 # cargo-fuzz harnesses (libFuzzer). Not a workspace member: they need a
 # nightly toolchain and cargo-fuzz, neither of which the normal build uses.
 # The targets live in tui_mc_core::fuzzing and are also exercised by a
-# bounded stable-toolchain campaign (see TESTING.md).
+# bounded stable-toolchain campaign (see docs/TESTING.md).
 [package]
 name = "tui-mc-fuzz"
 version = "0.0.0"

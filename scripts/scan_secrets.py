@@ -19,6 +19,8 @@ def main() -> int:
             source = ROOT / relative
             if source.is_symlink():
                 raise ValueError(f"Refusing to follow repository symlink: {relative}")
+            if not source.is_file():
+                continue  # tracked in Git but moved or deleted in the working tree
             target = stage / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)

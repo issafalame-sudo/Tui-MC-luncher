@@ -6,7 +6,7 @@ Thank you for testing. This guide explains what to try and how to report what yo
 
 ## Before you start
 
-1. Install as described in [packaging/INSTALL.md](../packaging/INSTALL.md) and check the checksum.
+1. **Install:** clone the repository and run `bash install.sh` (details and the archive method in [INSTALL.md](INSTALL.md)). The installer is worth testing too: try `--dry-run`, a custom `--prefix`, reinstalling, and `bash uninstall.sh`.
 2. **Use a test root.** Everything then stays in one folder you can delete afterwards:
    ```sh
    tui-mc --root ~/tui-mc-test tui
@@ -14,7 +14,7 @@ Thank you for testing. This guide explains what to try and how to report what yo
 3. **Know the temporary restriction.** This pre-alpha does **not** download Minecraft's game files (client, libraries, assets) until sign-in and ownership verification exist.
    - **Refused:** preparing, repairing, installing a mod loader, and creating loader modpacks. Each refusal explains why. **Please do not report these refusals as bugs**, but do report any that are unclear, or any path that still downloads game files.
    - **Still downloaded:** Java runtimes (around 100 MB) and Modrinth content.
-4. **Known limits:** you cannot log in or play, CurseForge is unavailable, and only Linux x86_64 is supported. Please do not report these. The full list is in [KNOWN_ISSUES.md](../KNOWN_ISSUES.md).
+4. **Known limits:** you cannot log in or play, CurseForge is unavailable, and only Linux x86_64 is supported. Please do not report these. The full list is in [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 ## What to test
 
@@ -75,8 +75,8 @@ Try whatever you would do with a launcher. These areas need testers most:
 
 It cannot recognize every personal string. It only covers the launcher: Java runtimes are added only if you ask (`p` in the TUI, `--java`).
 
-Open the issue with the **Bug report** template on the project's issue tracker and attach the report. **For security problems, follow [SECURITY.md](../SECURITY.md) instead.**
+Open the issue with the **Bug report** template on the project's issue tracker and attach the report. **For security problems, follow [SECURITY.md](SECURITY.md) instead.**
 
 ## Cleaning up
 
-Delete your test root (`rm -r ~/tui-mc-test`) and the program. If you used the launcher without `--root`, follow the uninstall steps in [packaging/INSTALL.md](../packaging/INSTALL.md).
+Delete your test root (`rm -r ~/tui-mc-test`) and the program. If you used the launcher without `--root`, follow the uninstall steps in [docs/INSTALL.md](INSTALL.md).

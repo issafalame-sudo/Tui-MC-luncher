@@ -11,6 +11,46 @@ TUI MC Launcher is an independent project by Xyssaf, and is not affiliated with 
 
 It can import instances from Prism Launcher without modifying them. "Minecraft" is a trademark of Mojang Studios.
 
+## Install
+
+> **Experimental technical Pre-Alpha:** Minecraft sign-in and gameplay are not available, and Minecraft's game files are not downloaded (see below). Linux x86_64 is the tested platform.
+
+### Option 1: from the source repository with `install.sh` (works today)
+
+```sh
+git clone https://github.com/issafalame-sudo/Tui-MC-luncher.git
+cd Tui-MC-luncher
+bash install.sh
+tui-mc
+```
+
+**What `install.sh` does:**
+- **Release first:** it looks for a published release binary that matches your system, and verifies its SHA-256 checksum and contents before running anything.
+- **Source build otherwise:** **no release has been published yet**, so for now it offers to build this checkout with `cargo build --release --locked`. That needs Rust 1.100 or newer and a C compiler; if they are missing, it explains what to install for your distribution.
+- **Where it installs:** `~/.local/bin/tui-mc`, or `--prefix DIR`.
+
+**What it never does:**
+- use `sudo`, install system packages, or edit your shell files;
+- touch your launcher data.
+
+If `~/.local/bin` is not in your `PATH`, it tells you how to add it.
+
+`bash install.sh --help` lists the options (`--dry-run`, `--from-source`, `--pre-alpha`, `--archive`, `--prefix`). `bash uninstall.sh` removes only what the installer installed.
+
+### Option 2: a precompiled binary from GitHub Releases (once published)
+
+When a release is published on the [releases page](https://github.com/issafalame-sudo/Tui-MC-luncher/releases), download its archive and `SHA256SUMS`, then:
+
+```sh
+sha256sum -c SHA256SUMS
+tar -xzf tui-mc-launcher-<version>-x86_64-linux.tar.gz
+./tui-mc-launcher-<version>-x86_64-linux/tui-mc
+```
+
+You can also let the installer do it: `bash install.sh --pre-alpha` downloads and verifies the pre-alpha release, and `bash install.sh --archive FILE --checksums SHA256SUMS` installs an archive you already downloaded.
+
+Details (file locations, PATH, uninstalling, data from development builds): [docs/INSTALL.md](docs/INSTALL.md).
+
 ## Temporary restriction in this pre-alpha
 
 **TUI MC Launcher does not download Minecraft's game files** (the client, Mojang's libraries and the game assets) until Microsoft sign-in and game-ownership verification are available. This is a deliberate, temporary restriction, not a bug:
@@ -41,37 +81,14 @@ It will be lifted only once sign-in and ownership checks exist. Mojang has **not
 - **No game files:** see the restriction above, which also means no new mod-loader instances.
 - **CurseForge is unavailable** (no approved API access).
 - **Platforms:** Linux x86_64 only, and only Fedora has been tested.
-- See [KNOWN_ISSUES.md](KNOWN_ISSUES.md) for the full list.
-
-## Install
-
-Download the archive and `SHA256SUMS` from the [releases page](https://github.com/issafalame-sudo/Tui-MC-luncher/releases), check the checksum, extract and run. The full instructions, including where files are kept and how to uninstall, are in [packaging/INSTALL.md](packaging/INSTALL.md).
-
-```sh
-sha256sum -c SHA256SUMS
-tar -xzf tui-mc-launcher-<version>-x86_64-linux.tar.gz
-cd tui-mc-launcher-<version>-x86_64-linux
-./tui-mc --version
-./tui-mc tui
-```
-
-No root access is needed, and there is no install script to pipe into a shell.
-
-### Build from source
-
-You need stable Rust 1.100 or newer.
-
-```sh
-cargo build --release --locked -p tui-mc-launcher
-./target/release/tui-mc --help
-```
+- See [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) for the full list.
 
 ## Quick start
 
-Keep everything in a throwaway folder with `--root`:
+Run `tui-mc` in a terminal to open the interactive interface (`tui-mc tui` does the same; from a script or pipe, `tui-mc` prints the help). To keep everything in a throwaway folder, add `--root`:
 
 ```sh
-tui-mc --root ~/tui-mc-test tui
+tui-mc --root ~/tui-mc-test
 ```
 
 **In the TUI:**
@@ -107,7 +124,7 @@ Every command has `--help`. Most also accept:
    It cannot recognize every personal string, so review it before sharing.
 3. **Open an issue** with the *Bug report* template on the [issue tracker](https://github.com/issafalame-sudo/Tui-MC-luncher/issues) and attach the report. Nothing is ever sent automatically, and there is no telemetry.
 
-**Security problems:** don't open a public issue. Follow [SECURITY.md](SECURITY.md) instead.
+**Security problems:** don't open a public issue. Follow [docs/SECURITY.md](docs/SECURITY.md) instead.
 
 **Test plan:** [docs/TESTER-GUIDE.md](docs/TESTER-GUIDE.md).
 
@@ -119,15 +136,23 @@ The launcher sends no telemetry and uploads nothing on its own. It contacts only
 - the mod loaders' official metadata servers;
 - Minecraft servers you ping.
 
+## Status and plans
+
+This is a technical pre-alpha (0.1.0-dev.13 is the current development version). The first playable release needs Microsoft sign-in and game-ownership verification, which also lifts the game-file restriction above; neither exists yet. [docs/FEATURES.md](docs/FEATURES.md) lists every planned feature with its real status, and [docs/CHANGELOG.md](docs/CHANGELOG.md) records what changed.
+
 ## Documentation
 
-- [packaging/INSTALL.md](packaging/INSTALL.md): install, file locations, uninstall
-- [docs/TESTER-GUIDE.md](docs/TESTER-GUIDE.md): what to test and how to report it
-- [KNOWN_ISSUES.md](KNOWN_ISSUES.md): limitations
-- [FEATURES.md](FEATURES.md): the status of every planned feature
-- [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md)
-- [ARCHITECTURE.md](ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md), [TESTING.md](TESTING.md), [SECURITY.md](SECURITY.md)
-- [AUTH_SETUP.md](AUTH_SETUP.md): why login is unavailable
+- **Users and testers:**
+  - [docs/INSTALL.md](docs/INSTALL.md): install, file locations, uninstall;
+  - [docs/TESTER-GUIDE.md](docs/TESTER-GUIDE.md): what to test and how to report it;
+  - [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md): limitations;
+  - [docs/TUI-NAVIGATION.md](docs/TUI-NAVIGATION.md): every key of the interface;
+  - [docs/AUTH_SETUP.md](docs/AUTH_SETUP.md): why login is unavailable.
+- **Contributors:**
+  - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): how to report bugs and contribute;
+  - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/TESTING.md](docs/TESTING.md): how it is built and tested;
+  - [docs/SECURITY.md](docs/SECURITY.md): the security policy and how to report vulnerabilities privately.
+- **Project:** [docs/FEATURES.md](docs/FEATURES.md), [docs/CHANGELOG.md](docs/CHANGELOG.md) and [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 ## License
 

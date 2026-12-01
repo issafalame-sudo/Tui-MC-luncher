@@ -546,7 +546,7 @@ impl App {
                 _ => return Err(t("create.error.loader_loading").into()),
             }
         }
-        // D9: no instance is created when it would need the game files.
+        // Game-file restriction: no instance is created when it would need the game files.
         if (c.prepare || loader.is_some()) && tui_mc_core::game_files::restricted() {
             return Err(t("restricted.create").into());
         }

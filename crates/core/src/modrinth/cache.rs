@@ -13,7 +13,7 @@
 //! Cached metadata only chooses versions: every downloaded file is still
 //! verified against its SHA-512/SHA-1, and plans keep their fingerprints
 //! and approval checks, so stale metadata can never bypass verification.
-//! A persistent cache was measured as not worthwhile (see BENCHMARKS.md).
+//! A persistent cache was measured as not worthwhile (see docs/BENCHMARKS.md).
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex},

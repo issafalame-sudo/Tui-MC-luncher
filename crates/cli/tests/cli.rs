@@ -623,7 +623,7 @@ fn tui_refuses_without_a_terminal_and_cli_json_is_unchanged() -> TestResult {
     Ok(())
 }
 
-/// D9 (0.1.0-dev.13): the release binary never downloads Minecraft's game
+/// Game-file restriction (0.1.0-dev.13): the release binary never downloads Minecraft's game
 /// files. Every CLI route that would (preparation, repair, loader
 /// installation or removal, creating with a loader, a modpack with a
 /// loader, a Prism import with a loader, `version fetch`) is refused with a
@@ -741,5 +741,74 @@ fn game_file_downloads_are_refused_on_every_route_and_nothing_is_created() -> Te
         !objects.exists() || std::fs::read_dir(&objects)?.next().is_none(),
         "nothing was downloaded"
     );
+    Ok(())
+}
+
+/// Game-file restriction: the help never advertises a restricted operation as an example, and
+/// every restricted command says so in its own help.
+#[test]
+fn help_does_not_advertise_the_restricted_game_file_commands() -> TestResult {
+    let t = tempfile::tempdir()?;
+    let help = |args: &[&str]| -> std::io::Result<String> {
+        let out = prism(t.path(), args)?;
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    };
+    let top = help(&["--help"])?;
+    let examples = top.split("Examples:").nth(1).ok_or("no examples")?;
+    let examples_only = examples.split("\n\n").next().unwrap_or_default();
+    for restricted in [
+        "instance prepare",
+        "version fetch",
+        "fabric install",
+        "--loader",
+    ] {
+        assert!(
+            !examples_only.contains(restricted),
+            "example advertises {restricted}: {examples_only}"
+        );
+    }
+    assert!(top.contains("not downloaded") && top.contains("docs/AUTH_SETUP.md"));
+    assert!(!top.contains("TUI is not implemented"));
+    for args in [
+        &["instance", "prepare", "--help"][..],
+        &["version", "fetch", "--help"],
+        &["instance", "create", "--help"],
+        &["fabric", "install", "--help"],
+        &["quilt", "install", "--help"],
+        &["forge", "install", "--help"],
+        &["neoforge", "install", "--help"],
+        &["modpack", "install", "--help"],
+        &["import", "prism", "--help"],
+    ] {
+        let h = help(args)?;
+        assert!(
+            h.contains("temporarily"),
+            "{args:?} must say it is restricted: {h}"
+        );
+    }
+    Ok(())
+}
+
+/// Bare `tui-mc` opens the TUI only in an interactive terminal; from a
+/// script or pipe (and with --json/--quiet) it prints the help instead and
+/// succeeds, without touching any launcher directory.
+#[test]
+fn bare_command_prints_help_without_a_terminal() -> TestResult {
+    let t = tempfile::tempdir()?;
+    let root = t.path().join("never created");
+    for args in [&[][..], &["--json"], &["--quiet"]] {
+        let out = Command::new(env!("CARGO_BIN_EXE_tui-mc"))
+            .arg("--root")
+            .arg(&root)
+            .args(args)
+            .env("NO_COLOR", "1")
+            .stdin(std::process::Stdio::null())
+            .output()?;
+        assert!(out.status.success(), "{args:?}");
+        let stdout = String::from_utf8(out.stdout)?;
+        assert!(stdout.contains("Usage: tui-mc"), "{args:?}: {stdout}");
+        assert!(!stdout.contains("\u{1b}[?1049h"), "no alternate screen");
+    }
+    assert!(!root.exists(), "help creates nothing");
     Ok(())
 }

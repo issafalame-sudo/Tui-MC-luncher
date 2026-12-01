@@ -1,11 +1,6 @@
 # Authorizing TUI MC Launcher for Microsoft and Minecraft
 
-Updated for dev.4, 2026-11-29. **Owner successfully created an Entra Free tenant and
-dedicated public/native application: personal Microsoft accounts only, redirect
-`http://localhost`, public client flows enabled, no client secret. Minecraft API approval
-was requested and remains pending; the public client ID has not yet been supplied.**
-A documentation-only public GitHub repository exists; actual source must not be published.
-These are owner-reported registration facts, not independent service approval verification.
+**Status:** Microsoft/Xbox/Minecraft sign-in is not available in this release. A Microsoft Entra application registration exists for the project (personal Microsoft accounts only, redirect `http://localhost`, public client flows enabled, no client secret). Minecraft API approval has been requested and remains pending, and no client ID is configured. These are maintainer-reported registration facts, not independent verification of any service approval.
 Real authentication/gameplay remain disabled and unvalidated. Entra registration alone
 does not authorize Xbox/Minecraft resource access.
 No password, client secret, borrowed launcher ID or arbitrary token is accepted by
@@ -35,15 +30,15 @@ the launch CLI. Synthetic providers exist only in Rust test builds.
 > that login and launch stay disabled until Minecraft API approval; it offers no offline mode.
 
 > **0.1.0-dev.6 status:** unchanged — real Microsoft/Xbox/Minecraft authentication and
-> gameplay stay disabled until the owner confirms Minecraft API approval. No client id is
+> gameplay stay disabled until the maintainer confirms Minecraft API approval. No client id is
 > borrowed and no ownership/entitlement check is bypassed. The verified Linux Secret
 > Service integration from dev.5 is preserved unchanged. Content features added in dev.6
 > (mods, modpacks, shaders, resource packs) need no account and never launch the game.
 
-## Confirmed Microsoft requirements and owner actions
+## Confirmed Microsoft requirements and maintainer actions
 
 The registration steps below are reference instructions, **not a request to register again**.
-Next owner action: provide the public client ID and official approval outcome when available.
+Next maintainer action: provide the public client ID and official approval outcome when available.
 Never provide a password, refresh/access token or client secret in chat.
 
 dev.4 implements account metadata/list/select/remove, Linux Secret Service through
@@ -83,7 +78,7 @@ success against an isolated Secret Service and native Windows/macOS adapters rem
    ownership. `User.Read` is Microsoft Graph access and is **not** a substitute for
    Xbox/Minecraft permissions. See [scopes and consent](https://learn.microsoft.com/en-us/entra/identity-platform/scopes-oidc).
 
-## Minecraft/Xbox service approval — unresolved, requires owner follow-up
+## Minecraft/Xbox service approval — unresolved, requires follow-up
 
 The historical official [Java Game Service API review/application page](https://help.minecraft.net/hc/en-us/articles/16254801392141-Java-Edition-Game-Service-API-Review-or-Application-Process)
 timed out when fetched in this environment (again during dev.3). Older Microsoft
@@ -137,7 +132,7 @@ authorized resource configuration.
 Minecraft approval with synthetic credentials in a unique namespace: store, lookup,
 replace, clear, absent-after-clear and cancellation passed against the session
 `ksecretd` (Fedora 44 KDE); an unreachable D-Bus fails closed. Locked-keyring
-behaviour was not exercised (it would lock the owner's wallet); see TESTING.md for
+behaviour was not exercised (it would lock the developer's wallet); see docs/TESTING.md for
 the manual check. Windows/macOS adapters are still unavailable. Authentication
 remains disabled; no other application's client ID is used.
 
